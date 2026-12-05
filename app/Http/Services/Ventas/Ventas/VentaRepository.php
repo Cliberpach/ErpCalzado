@@ -253,9 +253,9 @@ class VentaRepository
             $envio->departamento            =   $departamento->nombre;
             $envio->provincia               =   $provincia->nombre;
             $envio->distrito                =   $distrito->nombre;
-            $envio->departamento_id         =   $departamento->id;
-            $envio->provincia_id            =   $provincia->id;
-            $envio->distrito_id             =   $distrito->id;
+            $envio->departamento_id         =   str_pad($departamento->id, 2, '0', STR_PAD_LEFT);
+            $envio->provincia_id            =   str_pad($provincia->id, 4, '0', STR_PAD_LEFT);
+            $envio->distrito_id             =   str_pad($distrito->id, 6, '0', STR_PAD_LEFT);
             $envio->empresa_envio_id        =   $empresa_envio->id;
             $envio->empresa_envio_nombre    =   $empresa_envio->empresa;
             $envio->sede_envio_id           =   $sede_envio->id;

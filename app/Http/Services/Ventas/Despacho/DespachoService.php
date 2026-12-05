@@ -54,14 +54,14 @@ class DespachoService
         $envio_venta                        =   new EnvioVenta();
         $envio_venta->documento_id          =   $documento->id;
 
-        $envio_venta->departamento_id       =   $departamento->id;
+        $envio_venta->departamento_id       =   str_pad($departamento->id, 2, '0', STR_PAD_LEFT);
         $envio_venta->departamento          =   $sede_envio->departamento;
 
         $envio_venta->provincia             =   $sede_envio->provincia;
-        $envio_venta->provincia_id          =   $provincia->id;
+        $envio_venta->provincia_id          =   str_pad($provincia->id, 4, '0', STR_PAD_LEFT);
 
         $envio_venta->distrito              =   $sede_envio->distrito;
-        $envio_venta->distrito_id           =   $distrito->id;
+        $envio_venta->distrito_id           =   str_pad($distrito->id, 6, '0', STR_PAD_LEFT);
 
         $envio_venta->empresa_envio_id      =   $empresa_envio->id;
         $envio_venta->empresa_envio_nombre  =   $empresa_envio->empresa;
@@ -124,9 +124,9 @@ class DespachoService
         $envio->departamento            =   $departamento->nombre;
         $envio->provincia               =   $provincia->nombre;
         $envio->distrito                =   $distrito->nombre;
-        $envio->departamento_id         =   $departamento->id;
-        $envio->provincia_id            =   $provincia->id;
-        $envio->distrito_id             =   $distrito->id;
+        $envio->departamento_id         =   str_pad($departamento->id, 2, '0', STR_PAD_LEFT);
+        $envio->provincia_id            =   str_pad($provincia->id, 4, '0', STR_PAD_LEFT);
+        $envio->distrito_id             =   str_pad($distrito->id, 6, '0', STR_PAD_LEFT);
         $envio->empresa_envio_id        =   $empresa_envio->id;
         $envio->empresa_envio_nombre    =   $empresa_envio->empresa;
         $envio->sede_envio_id           =   $sede_envio->id;
@@ -200,9 +200,9 @@ class DespachoService
         $envio->departamento            =   $departamento->nombre;
         $envio->provincia               =   $provincia->nombre;
         $envio->distrito                =   $distrito->nombre;
-        $envio->departamento_id         =   $departamento->id;
-        $envio->provincia_id            =   $provincia->id;
-        $envio->distrito_id             =   $distrito->id;
+        $envio->departamento_id         =   str_pad($departamento->id, 2, '0', STR_PAD_LEFT);
+        $envio->provincia_id            =   str_pad($provincia->id, 4, '0', STR_PAD_LEFT);
+        $envio->distrito_id             =   str_pad($distrito->id, 6, '0', STR_PAD_LEFT);
         $envio->empresa_envio_id        =   $empresa_envio->id;
         $envio->empresa_envio_nombre    =   $empresa_envio->empresa;
         $envio->sede_envio_id           =   $sede_envio->id;
