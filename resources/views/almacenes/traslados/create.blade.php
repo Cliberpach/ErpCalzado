@@ -351,8 +351,12 @@
                     event.target.focus();
 
                     event.target.value = stock_logico;
+                    const fisico = Number(event.target.getAttribute('data-stock-fisico') || 0);
+                    const reservado = Math.max(fisico - Number(stock_logico || 0), 0);
                     toastr.error(`Cantidad de salida: ${cantidadSolicitada}, debe ser menor o igual
-                        al stock : ${stock_logico}`, "Error");
+                        al disponible: ${stock_logico}` + (reservado > 0
+                            ? `. Hay ${reservado} par(es) apartado(s) por ventas sin terminar; un ADMIN puede liberarlos con RESTAURAR STOCK cuando no haya ventas abiertas.`
+                            : ''), "Error");
                 } else {
                     event.target.classList.add('inputCantidadValido');
                     event.target.classList.remove('inputCantidadIncorrecto');
@@ -453,15 +457,23 @@
             let htmlTallas = ``;
 
             tallasConStock.forEach((t) => {
-                const stock = stocks.filter(st => st.producto_id == pc.producto_id && st.color_id ==
-                    pc.color_id && st.talla_id == t.id)[0]?.stock || 0;
+                // Se muestra lo DISPONIBLE (stock_logico), que es contra lo que se valida.
+                // Si hay pares del fisico apartados por ventas sin terminar, se indican debajo.
+                const fila = stocks.filter(st => st.producto_id == pc.producto_id && st.color_id ==
+                    pc.color_id && st.talla_id == t.id)[0];
+                const fisico = Number(fila?.stock || 0);
+                const stock = Number(fila?.stock_logico || 0);
+                const reservado = Math.max(fisico - stock, 0);
 
                 htmlTallas += `
-                                    <td style="background-color: rgb(210, 242, 242);">${stock}</td>
+                                    <td style="background-color: rgb(210, 242, 242);">${stock}${reservado > 0 ? `
+                                        <br><small class="text-danger" style="white-space:nowrap;"
+                                        title="${reservado} par(es) apartado(s) por ventas sin terminar. Fisico: ${fisico}">res. ${reservado}</small>` : ''}</td>
                                     <td width="8%">
                                         ${stock > 0 ? `
                                             <input type="text" class="form-control inputCantidad"
                                             id="inputCantidad_${pc.producto_id}_${pc.color_id}_${t.id}"
+                                            data-stock-fisico="${fisico}"
                                             data-producto-id="${pc.producto_id}"
                                             data-producto-nombre="${pc.producto_nombre}"
                                             data-color-nombre="${pc.color_nombre}"
