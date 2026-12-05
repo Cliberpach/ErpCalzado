@@ -106,9 +106,11 @@ class DespachoService
 
     public function store(array $datos)
     {
-        $departamento           =   Departamento::findOrFail($datos['departamento']);
-        $provincia              =   Provincia::findOrFail($datos['provincia']);
-        $distrito               =   Distrito::findOrFail($datos['distrito']);
+        // Los ids de ubigeo son CHAR con ceros a la izquierda ('06', '0601', '060101'),
+        // pero la pantalla los envía sin ellos ("6"). Igual que en update() e insertarDespacho().
+        $departamento           =   Departamento::findOrFail(str_pad($datos['departamento'], 2, '0', STR_PAD_LEFT));
+        $provincia              =   Provincia::findOrFail(str_pad($datos['provincia'], 4, '0', STR_PAD_LEFT));
+        $distrito               =   Distrito::findOrFail(str_pad($datos['distrito'], 6, '0', STR_PAD_LEFT));
         $empresa_envio          =   MetodoEntrega::findOrFail($datos['empresa_envio']);
         $sede_envio             =   EmpresaEnvioSede::findOrFail($datos['sede_envio']);
         $tipo_envio             =   Detalle::findOrFail($datos['tipo_envio']);
