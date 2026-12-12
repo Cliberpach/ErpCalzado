@@ -18,6 +18,7 @@
 @section('content')
     @include('pedidos.pedido.modal-historial-atenciones')
     @include('pedidos.pedido.modal-pedido-detalles')
+    @include('pedidos.pedido.modal-formato-pdf')
 
 
     <div class="wrapper wrapper-content animated fadeInRight">
@@ -367,7 +368,7 @@
                                 <button data-toggle='dropdown' class='btn btn-primary btn-sm  dropdown-toggle'><i class="fas fa-bars"></i></button>
                                 <ul class='dropdown-menu dropdown-menu-up'>
                                     ${accion_facturar}
-                                    <li><a class='dropdown-item'  target='_blank' href="${url_reporte}" title='PDF'><b><i class='fa fa-file-pdf-o'></i> Pdf</a></b></li>`;
+                                    <li><a class='dropdown-item' href="javascript:void(0);" data-toggle="modal" data-target="#modal_formato_pdf" data-pedido-id="${row.id}" data-url="${url_reporte}" title='PDF'><b><i class='fa fa-file-pdf-o'></i> Pdf</a></b></li>`;
 
 
 
@@ -536,6 +537,23 @@
                 }
             });
         }
+
+        //======== ELEGIR FORMATO DEL PDF (TICKET / A4) ========
+        $('#modal_formato_pdf').on('show.bs.modal', function(event) {
+            const enlace = $(event.relatedTarget);
+            $(this).data('url', enlace.data('url'));
+            $('#formato_pdf_pedido_id').text(enlace.data('pedido-id'));
+        });
+
+        $(document).on('click', '.btn-formato-pdf', function() {
+            const modal = $('#modal_formato_pdf');
+            const url   = modal.data('url');
+            if (url) {
+                const separador = url.indexOf('?') === -1 ? '?' : '&';
+                window.open(url + separador + 'formato=' + $(this).data('formato'), '_blank');
+            }
+            modal.modal('hide');
+        });
 
         $('#modal_historial_atenciones').on('show.bs.modal', async function(event) {
 

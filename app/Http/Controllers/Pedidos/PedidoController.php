@@ -635,8 +635,10 @@ array:11 [
     public function report($id, $nombre = null)
     {
         $pedido             = Pedido::findOrFail($id);
-        $tallas             = Talla::all();
         $detalles           = PedidoDetalle::where('pedido_id', $id)->get();
+        // Una columna por cada talla presente en el pedido, en el orden del sistema (id).
+        $tallas             = Talla::whereIn('id', $detalles->pluck('talla_id')->unique()->values())
+                                ->orderBy('id')->get();
         $empresa            = Empresa::where('id', $pedido->empresa_id)->get()[0];
         $detalles           = $this->formatearArrayDetalle($detalles);
 
@@ -649,14 +651,29 @@ array:11 [
             $pedido->cliente ? $pedido->cliente->documento : null
         );
 
-        $pdf = PDF::loadview('pedidos.pedido.reportes.detalle', [
+        $datos = [
             'pedido'            => $pedido,
             'detalles'          => $detalles,
             'empresa'           => $empresa,
             'tallas'            => $tallas,
             'vendedor_nombre'   => $vendedor_nombre,
             'tituloDocumento'   => $nombre
-        ])->setPaper('a4')->setWarnings(false);
+        ];
+
+        // ?formato=ticket -> ticket de 80 mm; cualquier otro valor -> A4.
+        if (request()->query('formato') === 'ticket') {
+            // Alto según el contenido, para que el ticket no se corte en varias páginas.
+            $alto = 330;
+            foreach ($detalles as $item) {
+                $alto += 32 + 24 * (int) ceil(count($item['tallas']) / 8);
+            }
+            $pdf = PDF::loadview('pedidos.pedido.reportes.ticket', $datos)
+                ->setPaper([0, 0, 226.772, max($alto, 400)])->setWarnings(false);
+        } else {
+            $pdf = PDF::loadview('pedidos.pedido.reportes.detalle', $datos)
+                ->setPaper('a4')->setWarnings(false);
+        }
+
         return $pdf->stream($nombre . '.pdf');
     }
 

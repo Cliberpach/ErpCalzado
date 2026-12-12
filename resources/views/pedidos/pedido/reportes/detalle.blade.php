@@ -169,6 +169,52 @@
             .tbl-qr {
                 width: 100%;
             }
+            .tbl-tallas {
+                width: 100%;
+                border-collapse: collapse;
+            }
+
+            .tbl-tallas th,
+            .tbl-tallas td {
+                border: 1px solid #52BE80;
+                padding: 5px 3px;
+                vertical-align: middle;
+            }
+
+            .tbl-tallas th {
+                background-color: #D5F5E3;
+                text-align: center;
+            }
+
+            .tbl-tallas .col-talla {
+                text-align: center;
+                width: 4%;
+            }
+
+            .tbl-tallas .izq { text-align: left; }
+            .tbl-tallas .num,
+            .tbl-resumen .num { text-align: right; }
+
+            .tbl-tallas .fila-total td,
+            .tbl-resumen .fila-total td {
+                font-weight: bold;
+                background-color: #D5F5E3;
+            }
+
+            .tbl-resumen {
+                width: 35%;
+                float: right;
+                margin-top: 8px;
+                font-size: 12px;
+                border-collapse: collapse;
+            }
+
+            .tbl-resumen td {
+                border: 1px solid #52BE80;
+                padding: 4px 6px;
+            }
+
+            .tbl-resumen .etq { text-align: left; }
             /*---------------------------------------------*/
 
             .m-0{
@@ -289,96 +335,94 @@
                 </tbody>
             </table>
         </div><br>
+        @php
+            // Cantidad por producto/color y talla: [indice_fila][talla_id] => cantidad
+            $nTallas         = count($tallas);
+            $fuente          = $nTallas > 12 ? 8 : ($nTallas > 8 ? 9 : 11);
+            $totalesTalla    = [];
+            $totalPares      = 0;
+            $subtotalItems   = 0;
+            foreach ($tallas as $t) { $totalesTalla[$t->id] = 0; }
+        @endphp
         <div class="cuerpo">
-            <table class="tbl-detalles text-uppercase" cellpadding="8" cellspacing="0">
+            <table class="tbl-tallas text-uppercase" cellspacing="0" style="font-size: {{ $fuente }}px;">
                 <thead>
-                    <tr >
-                        {{-- <th style="text-align: center; border-right: 2px solid #52BE80; width: 10%;">CANT</th>
-                        <th style="text-align: center;border-right: 2px solid #52BE80; width: 10%;">UM</th>
-                        <th style="text-align: center; border-right: 2px solid #52BE80; width: 60%;">DESCRIPCIÓN</th>
-                        <th style="text-align: center; border-right: 2px solid #52BE80; width: 10%;">P. UNIT.</th>
-                        <th style="text-align: right; width: 10%;">TOTAL</th> --}}
-                        <th style="text-align: center; border-right: 2px solid #52BE80; width: 6%;">CANT</th>
-                        <th style="text-align: center; border-right: 2px solid #52BE80; width: 20%;">PRODUCTO</th>
-                        <th style="text-align: center; border-right: 2px solid #52BE80; width: 40%;">DESCRIPCIÓN
-                            <span>[TALLA/CANT]</span>
-                        </th>
-                        {{-- @foreach ($tallas as $talla)
-                            <th style="text-align: center; border-right: 2px solid #52BE80; width: 60%;">{{$talla->descripcion}}</th>
-                        @endforeach --}}
-
-                        <th style="text-align: center; border-right: 2px solid #52BE80; width: 10%;">P. UNIT.</th>
-                        <th style="text-align: center; border-right: 2px solid #52BE80; width: 10%;">TOTAL</th>
+                    <tr>
+                        <th style="width: 26%;">PRODUCTO / MODELO</th>
+                        <th style="width: 11%;">COLOR</th>
+                        @foreach ($tallas as $t)
+                            <th class="col-talla">{{ $t->descripcion }}</th>
+                        @endforeach
+                        <th style="width: 6%;">PARES</th>
+                        <th style="width: 8%;">PRECIO</th>
+                        <th style="width: 10%;">IMPORTE</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @php
-                        $cantidadTotal     = 0;
-                        $cantidadTotalDesc = 0;
-                    @endphp
-                    @foreach($detalles as $item)
+                    @foreach ($detalles as $item)
+                        @php
+                            $porTalla = [];
+                            foreach ($item['tallas'] as $it) {
+                                $porTalla[$it['talla_id']] = ($porTalla[$it['talla_id']] ?? 0) + (int) $it['cantidad'];
+                                $totalesTalla[$it['talla_id']] = ($totalesTalla[$it['talla_id']] ?? 0) + (int) $it['cantidad'];
+                            }
+                            $totalPares    += (int) $item['cantidad_total'];
+                            $subtotalItems += $item['subtotal'];
+                        @endphp
                         <tr>
-                            <td style="text-align: right; border-right: 2px solid #52BE80">{{ $item['cantidad_total'] }}</td>
-                            <td style="text-align: center; border-right: 2px solid #52BE80">{{ $item['modelo_nombre'].' - '.$item['producto_nombre'].' - '.$item['color_nombre'] }}</td>
-                            @php
-                                $tallas = $item['tallas'];
-                                $descripcion = '';
-                            @endphp
-                            @foreach ($tallas as $talla)
-                                @php
-                                    $descripcion .= '[' . $talla['talla_nombre'] . '/' . intval($talla['cantidad']) . ']';
-                                @endphp
+                            <td class="izq">{{ $item['modelo_nombre'].' - '.$item['producto_nombre'] }}</td>
+                            <td class="izq">{{ $item['color_nombre'] }}</td>
+                            @foreach ($tallas as $t)
+                                <td class="col-talla">{{ !empty($porTalla[$t->id]) ? $porTalla[$t->id] : '' }}</td>
                             @endforeach
-
-                            <td style="text-align: center; border-right: 2px solid #52BE80">{{ $descripcion }}</td>
-
-                            <td style="text-align: right; border-right: 2px solid #52BE80">{{ number_format($item['precio_unitario_nuevo'], 2, ',', '.') }}</td>
-                            <td style="text-align: right; border-right: 2px solid #52BE80">{{ number_format($item['subtotal'], 2, ',', '.') }}</td>
-
-                            @php
-                                $cantidadTotal+=$item['cantidad_total'];
-                            @endphp
+                            <td class="num"><b>{{ (int) $item['cantidad_total'] }}</b></td>
+                            <td class="num">{{ number_format($item['precio_unitario_nuevo'], 2) }}</td>
+                            <td class="num">{{ number_format($item['subtotal'], 2) }}</td>
                         </tr>
                     @endforeach
-                    @if($pedido->monto_embalaje!=0)
-                        @php
-                            $cantidadTotal+=1;
-                        @endphp
-                        <tr>
-                            <td style="text-align: right; border-right: 2px solid #52BE80">1</td>
-                            <td style="text-align: center; border-right: 2px solid #52BE80">EMBALAJE</td>
-                            <td style="text-align: center; border-right: 2px solid #52BE80">-</td>
-                            <td style="text-align: right; border-right: 2px solid #52BE80">{{ number_format($pedido->monto_embalaje, 2, ',', '.') }}</td>
-                            <td style="text-align: right; border-right: 2px solid #52BE80">{{ number_format($pedido->monto_embalaje, 2, ',', '.') }}</td>
-                        </tr>
-                    @endif
-                    @if($pedido->monto_envio!=0)
-                        @php
-                            $cantidadTotal+=1;
-                        @endphp
-                        <tr>
-                            <td style="text-align: right; border-right: 2px solid #52BE80">1</td>
-                            <td style="text-align: center; border-right: 2px solid #52BE80">ENVÍO</td>
-                            <td style="text-align: center; border-right: 2px solid #52BE80">-</td>
-                            <td style="text-align: right; border-right: 2px solid #52BE80">{{ number_format($pedido->monto_envio, 2, ',', '.') }}</td>
-                            <td style="text-align: right; border-right: 2px solid #52BE80">{{ number_format($pedido->monto_envio, 2, ',', '.') }}</td>
-                        </tr>
-                    @endif
                 </tbody>
                 <tfoot>
-                    <tr>
-                        <td style="text-align: right; border: 2px solid #52BE80;">{{$cantidadTotal}}</td>
-
+                    <tr class="fila-total">
+                        <td colspan="2" class="num">TOTAL PARES</td>
+                        @foreach ($tallas as $t)
+                            <td class="col-talla">{{ $totalesTalla[$t->id] ?: '' }}</td>
+                        @endforeach
+                        <td class="num">{{ $totalPares }}</td>
                         <td></td>
-                        <td></td>
-                        <td ></td>
-
-                        {{-- <td  style="text-align: right; border: 2px solid #52BE80;">{{number_format($cotizacion->total_pagar + $cotizacion->monto_descuento, 2) }}</td> --}}
-                        <td  style="text-align: right; border: 2px solid #52BE80;">{{number_format($pedido->total_pagar, 2) }}</td>
-
+                        <td class="num">{{ number_format($subtotalItems, 2) }}</td>
                     </tr>
                 </tfoot>
             </table>
+
+            <table class="tbl-resumen text-uppercase" cellspacing="0">
+                <tr>
+                    <td class="etq">SUBTOTAL</td>
+                    <td class="num">{{ number_format($subtotalItems, 2) }}</td>
+                </tr>
+                @if ($pedido->monto_embalaje != 0)
+                    <tr>
+                        <td class="etq">EMBALAJE</td>
+                        <td class="num">{{ number_format($pedido->monto_embalaje, 2) }}</td>
+                    </tr>
+                @endif
+                @if ($pedido->monto_envio != 0)
+                    <tr>
+                        <td class="etq">ENVÍO</td>
+                        <td class="num">{{ number_format($pedido->monto_envio, 2) }}</td>
+                    </tr>
+                @endif
+                @if ($pedido->monto_descuento != 0)
+                    <tr>
+                        <td class="etq">DESCUENTO</td>
+                        <td class="num">-{{ number_format($pedido->monto_descuento, 2) }}</td>
+                    </tr>
+                @endif
+                <tr class="fila-total">
+                    <td class="etq">TOTAL S/.</td>
+                    <td class="num">{{ number_format($pedido->total_pagar, 2) }}</td>
+                </tr>
+            </table>
+            <div style="clear: both;"></div>
         </div><br>
         <div class="info-total-qr">
             <table class="tbl-qr">
