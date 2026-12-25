@@ -541,6 +541,7 @@
                             </li>                         --}}
                         @endif
                     </ul>
+                    @include('partials.saludo_fiestas')
                     <ul class="nav navbar-top-links navbar-right" id="appNotify">
                         <notify-component></notify-component>
                         <li>
